@@ -1,1 +1,0 @@
-{"version":3,"file":"errorHandler.js","sourceRoot":"","sources":["../../src/middlewares/errorHandler.ts"],"names":[],"mappings":";;;AAEA,4DAAwD;AAEjD,MAAM,YAAY,GAAG,CACxB,KAAY,EACZ,GAAY,EACZ,GAAa,EACb,IAAkB,EACpB,EAAE;IACA,MAAM,EAAE,MAAM,EAAE,OAAO,EAAE,GAAG,KAAK,CAAC;IAElC,OAAO,IAAA,8BAAa,EAAC,GAAG,EAAE,EAAE,MAAM,EAAE,OAAO,EAAE,CAAC,CAAC;AAEnD,CAAC,CAAA;AAVY,QAAA,YAAY,gBAUxB"}
