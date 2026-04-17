@@ -11,6 +11,7 @@ export const authenticate = (
   next: NextFunction
 ) => {
   const accessToken = req.headers.authorization?.split(' ')[1]
+  console.log(accessToken);
 
   if (!accessToken) {
     return errorResponse(res, {
@@ -24,8 +25,8 @@ export const authenticate = (
     config.ACCESS_TOKEN_SECRET
   ) as AuthenticatedUser
 
-  // console.log('Authenticated User:')
-//   console.log(req.user)
+  console.log('Authenticated User:')
+  console.log(req.user)
 
   next()
 }

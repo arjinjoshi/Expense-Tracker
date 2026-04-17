@@ -84,7 +84,18 @@ export const registerUser = createAsyncThunk(
 export const authSlice = createSlice({
   name: "auth",
   initialState,
-  reducers: {},
+  reducers: {
+    setToken: (state, action) => {
+      state.accessToken = action.payload;
+      state.isAuthenticated = !!action.payload;
+      
+      // Optionally update user info if the new token has different claims
+      const { userId, permissions, roles } = parseUserInformationFromToken(action.payload);
+      state.userId = userId;
+      state.permissions = permissions;
+      state.roles = roles;
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(loginUser.pending, (state) => {
       state.loading = true;
@@ -125,4 +136,7 @@ export const authSlice = createSlice({
   },
 });
 
+
+
+export const { setToken } = authSlice.actions;
 export default authSlice.reducer;

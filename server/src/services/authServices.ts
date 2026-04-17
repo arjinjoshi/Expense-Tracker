@@ -16,9 +16,8 @@ import {
 } from '../interfaces/session'
 import { config } from '../config'
 
-
 export const register = async (data: UserRegisterRequest) => {
-  const { name, email, password} = data
+  const { name, email, password } = data
 
   const existingUser = await UserModel.findOne({
     email,
@@ -33,7 +32,7 @@ export const register = async (data: UserRegisterRequest) => {
   return await UserModel.create({
     name,
     email,
-    password: hashedPassword
+    password: hashedPassword,
   })
 }
 
@@ -49,7 +48,7 @@ export const login = async (data: UserLoginRequest) => {
         path: 'permissions',
       },
     })
-    .select('+password')
+    .select('+password');
 
   console.log('User during login', user)
 
@@ -63,12 +62,13 @@ export const login = async (data: UserLoginRequest) => {
     throw new Error('Invalid Password')
   }
 
-  const roles = (user as unknown as UserWithRolesAndPermissions).roles?.map(role => role.name)
+  const roles = (user as unknown as UserWithRolesAndPermissions).roles?.map(
+    (role) => role.name
+  )
 
   const permissions = (
     user as unknown as UserWithRolesAndPermissions
   ).roles?.flatMap((r) => r.permissions?.map((p) => p.name) ?? [])
-
 
   const session = await SessionModel.create({
     userId: user._id,
@@ -129,13 +129,21 @@ export const refreshToken = async (data: RefreshTokenRequest) => {
     throw new Error('Invalid refresh token')
   }
 
-  const user = await UserModel.findById(decoded.userId)
+  const user = await UserModel.findById(decoded.userId).populate({
+    path: "roles",
+    populate: {
+        path: "permissions",
+    }
+  }).select("+password") as UserWithRolesAndPermissions;
 
   if (!user) {
     throw new Error('User not found')
   }
+  const roles = user?.roles?.map((role) => role.name) ?? [];
+  const permissions = user?.roles?.flatMap((role) => role.permissions?.map((permission) => permission.name) ?? []) ?? [];
 
-  const accessToken = generateAccessToken(user)
+  const accessToken = generateAccessToken(user, roles, permissions)
+  console.log('access token generated')
 
   return {
     accessToken,
@@ -143,7 +151,6 @@ export const refreshToken = async (data: RefreshTokenRequest) => {
 }
 
 export const logout = async (cookies: logoutRequest) => {
-
   const { refreshToken } = cookies
 
   if (!refreshToken) {

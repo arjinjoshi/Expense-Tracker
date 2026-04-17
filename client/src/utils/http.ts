@@ -1,8 +1,15 @@
 import axios, { HttpStatusCode } from "axios";
 import { config } from "../config";
-import { clearTokens, getAccessToken, getRefreshToken, setAccessToken } from "./token";
+import { clearTokens, getAccessToken, setAccessToken } from "./token";
 import { buildUrl } from "./string";
-// import { buildUrl } from "./string";
+import { setToken } from "../store/slices/authSlice";
+
+let store: any;
+
+
+export const injectStore = (_store: any) => {
+  store = _store;
+};
 
 const http = axios.create({
     baseURL: config.apiBaseURI,
@@ -13,10 +20,11 @@ const http = axios.create({
 })
 
 http.interceptors.request.use((config) => {
-    if (config.headers) {
-        // Assignment: Get access token from the store (Hint: Do not use dispatch)
-        config.headers.Authorization = `Bearer ${getAccessToken()}`
-    }
+        const token = store ? store.getState().auth.accessToken : getAccessToken();
+
+        if(token && config.headers){
+            config.headers.Authorization = `Bearer ${token}`
+        }
 
     return config;
 })
@@ -38,14 +46,15 @@ let unauthorizedRequestQueue: RequestResendFunction[] = []; // Queue to hold pen
 /**
  * Changes access token of the provided request.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function changeAccessToken(originalRequest: any, newToken: string) {
-    originalRequest.headers = {
-        ...originalRequest.headers,
-        Authorization: `Bearer ${newToken}`
-    };
+ function changeAccessToken(originalRequest: any, newToken: string) {
+    // Ensure headers object exists
+    originalRequest.headers = originalRequest.headers || {};
+    
+    // Explicitly set the Authorization header
+    originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
+    
     return originalRequest;
-  }
+}
   
   /**
    * Calls pending requests from unauthorized request queue.
@@ -76,10 +85,10 @@ function changeAccessToken(originalRequest: any, newToken: string) {
   const refreshAccessToken = async () => {
   
       const response = await axios.post(REFRESH_TOKEN_URL, { },{ withCredentials: true });
-
-
       const accessToken = response.data?.data?.accessToken;
-      console.log("accessToken",accessToken);
+    //   console.log("accessToken",accessToken);
+
+      setAccessToken(accessToken);
 
       if (!accessToken) {
           throw new Error("Invalid access token");
@@ -103,26 +112,25 @@ const unauthorizedResponseHandleInterceptor = async (error: any) => {
     if (errorCode !== HttpStatusCode.Unauthorized) {
         return Promise.reject(error);
     }
-    console.log(error)
+    // console.log(error)
 
-    const currentRequestUrl = buildUrl(originalRequest.baseURL || '', originalRequest.url || '');
-
+   
     // If the request that just failed was actually the Refresh Token request itself. => "Infinite Loop" Prevention
-    if (currentRequestUrl === REFRESH_TOKEN_URL) {
-        console.log("Inside original request url");
+    if (originalRequest.url === REFRESH_TOKEN_URL) {
+        // console.log("Inside original request url");
         clearTokens();
         window.location.href = "/login";
         return Promise.reject(error);
     }
 
     try {
-        console.log("Inside try block")
+        // console.log("Inside try block")
 
         // "Queue" Phase => If another request is already in the process of refreshing the token. It creates a new Promise, puts the current request into a "subscriber queue," and waits.
         if (isRefreshingAccessToken) {
-            console.log("inside isRefreshingAccessToken");
+            // console.log("inside isRefreshingAccessToken");
             const retryRequest = new Promise((resolve) => {
-                console.log("Inside retryRequest")
+                // console.log("Inside retryRequest")
                 subscribeToAccessTokenRefresh((refreshedAccessToken: string) => { //Once you get the new token, update my specific request (changeAccessToken) and then retry it (http.request).
                     const newRequest = changeAccessToken(originalRequest, refreshedAccessToken);
                     resolve(http.request(newRequest)); 
@@ -144,6 +152,8 @@ const unauthorizedResponseHandleInterceptor = async (error: any) => {
 
         const { accessToken } = await refreshAccessToken();
 
+        store.dispatch(setToken(accessToken));
+
         setAccessToken(accessToken);
 
         // Call pending requests from unauthorized request queue with the new access toekn
@@ -152,7 +162,7 @@ const unauthorizedResponseHandleInterceptor = async (error: any) => {
         // Clear unauthorized queue
         clearUnauthorizedRequestQueue(); //all the pending requests have already been notified and processed by the line above it so clearing above maintained queue
 
-        console.log("exit from try")
+        // console.log("exit from try")
 
         const newRequest = changeAccessToken(originalRequest, accessToken); // It creates a clone of the original request but swaps out the Authorization header with the brand new accessToken.
         isRefreshingAccessToken = false; // allows the interceptor to handle future 401 errors normally
@@ -160,10 +170,10 @@ const unauthorizedResponseHandleInterceptor = async (error: any) => {
     }
     catch (error) {
         // Total Failure Case :  The refresh API call fails (e.g., the refresh token expired or the server is down).
-        console.log("inside catch: total failure case")
+        // console.log("inside catch: total failure case")
         clearTokens();
         window.location.href = "/login";
-        console.log("Error refreshing access token", error);
+        // console.log("Error refreshing access token", error);
         return Promise.reject(error);
     }
 

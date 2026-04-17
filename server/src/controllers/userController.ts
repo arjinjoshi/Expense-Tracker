@@ -6,7 +6,7 @@ import { AuthRequest } from "../interfaces/authenticate";
 
 
 export const getAll = async (
-    req: Request,
+    req: AuthRequest ,
     res: Response,
     next: NextFunction
 ) => {
