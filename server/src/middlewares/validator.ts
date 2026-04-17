@@ -7,6 +7,7 @@ import httpCodes from '../constants/httpCodes'
 export const validate =
   (schema: z.ZodType<any>, source: Source) =>
   (req: ValidatedRequest, res: Response, next: NextFunction) => {
+
     const result = schema.safeParse(req[source])
 
     if (!result.success) {

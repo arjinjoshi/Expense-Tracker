@@ -8,7 +8,7 @@ export const authorizeWithPermission = (permission: string) => {
     if (!user) {
       next(new Error('User not Authorized'))
     }
-
+    // console.log("user authorized")
     if (user?.roles.includes('SUPER_ADMIN')) {
       return next()
     }
@@ -21,6 +21,7 @@ export const authorizeWithPermission = (permission: string) => {
       return next(new Error('User does not have required permission'))
     }
 
+    // console.log("user authorized")
     next()
   }
 }

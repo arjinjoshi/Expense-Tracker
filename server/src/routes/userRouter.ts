@@ -7,11 +7,7 @@ import appPermissions from '../constants/permission'
 
 const router = Router()
 
-router.get('/me', authenticate, (req: AuthRequest, res) => {
-  console.log('Authenticated User')
-  console.log('Request', req.user)
-  res.send({})
-})
+router.get('/me', authenticate, userController.getMe )
 
 router.get(
   '/',
@@ -19,13 +15,19 @@ router.get(
   authorizeWithPermission(appPermissions.VIEW_USERS.name),
   userController.getAll
 )
+router.get(
+  '/:userId',
+  authenticate,
+  authorizeWithPermission(appPermissions.VIEW_USERS.name),
+  userController.getById
+)
 
 // Protected route that requires "MANAGE_USERS" permission to update user roles
 router.patch(
   '/:userId/roles',
   authenticate,
   authorizeWithPermission(appPermissions.MANAGE_USERS.name),
-  () => {}
+  userController.updateUserRoles
 )
 
 export default router

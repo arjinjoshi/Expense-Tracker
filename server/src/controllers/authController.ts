@@ -1,88 +1,85 @@
-import { NextFunction, Request, Response } from "express";
-import * as authServices from "../services/authServices"
-import { successResponse } from "../utils/responseHelper";
-import httpCodes from "../constants/httpCodes";
-import { ValidatedRequest } from "../interfaces/validatorRequest";
-
+import { NextFunction, Request, Response } from 'express'
+import * as authServices from '../services/authServices'
+import { successResponse } from '../utils/responseHelper'
+import httpCodes from '../constants/httpCodes'
+import { ValidatedRequest } from '../interfaces/validatorRequest'
 
 export const register = async (
-    req: ValidatedRequest, 
-    res: Response, 
-    next: NextFunction
+  req: ValidatedRequest,
+  res: Response,
+  next: NextFunction
 ) => {
+  try {
+    await authServices.register(req.validated?.body)
 
-    try {
-
-      await authServices.register(req.validated?.body);
-
-      return successResponse(res, { status: httpCodes.RESOURCE_CREATED.statusCode })
-
-    }catch(error){
-        next(error);
-    }
+    return successResponse(res, {
+      status: httpCodes.RESOURCE_CREATED.statusCode,
+    })
+  } catch (error) {
+    next(error)
+  }
 }
 
 export const login = async (
-    req: ValidatedRequest,
-    res: Response,
-    next: NextFunction
+  req: ValidatedRequest,
+  res: Response,
+  next: NextFunction
 ) => {
-    try{
-        const response = await authServices.login(req.validated?.body);
+  try {
 
-        res.cookie("refreshToken", response.refreshToken);
-        
-        return successResponse(res, { data : response })
+    const response = await authServices.login(req.validated?.body)
 
-    }catch(error){
-        next(error)
-    }
+    res.cookie('refreshToken', response.refreshToken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    })
+
+    return successResponse(res, { data: response })
+  } catch (error) {
+    next(error)
+  }
 }
-
 
 export const refreshToken = async (
-    req: ValidatedRequest,
-    res: Response,
-    next: NextFunction
+  req: ValidatedRequest,
+  res: Response,
+  next: NextFunction
 ) => {
-    try{
-        const response = await authServices.refreshToken(req.validated?.cookies);
-        
-        return successResponse(res, { data : response })
+  try {
+    const response = await authServices.refreshToken(req.validated?.cookies)
 
-    }catch(error){
-        next(error)
-    }
+    return successResponse(res, { data: response })
+  } catch (error) {
+    next(error)
+  }
 }
-
 
 export const logout = async (
-    req: ValidatedRequest,
-    res: Response,
-    next: NextFunction
+  req: ValidatedRequest,
+  res: Response,
+  next: NextFunction
 ) => {
-    try{
-        const response = await authServices.logout(req.validated?.cookies);
-        
-        return successResponse(res, { data : response })
+  try {
+    const response = await authServices.logout(req.validated?.cookies)
 
-    }catch(error){
-        next(error)
-    }
+    return successResponse(res, {})
+  } catch (error) {
+    next(error)
+  }
 }
 export const logoutAll = async (
-    req: ValidatedRequest,
-    res: Response,
-    next: NextFunction
+  req: ValidatedRequest,
+  res: Response,
+  next: NextFunction
 ) => {
-    try{
-        const response = await authServices.logoutAll(req.validated?.cookies);
-        
-        return successResponse(res, { data : response })
+  try {
+    const response = await authServices.logoutAll(req.validated?.cookies)
 
-    }catch(error){
-        next(error)
-    }
+    return successResponse(res, {})
+  } catch (error) {
+    next(error)
+  }
 }
-
-

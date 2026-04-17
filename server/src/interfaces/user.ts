@@ -13,19 +13,22 @@ export interface User {
 export interface UserRegisterRequest extends Omit<User, 'id' | 'roles'> {}
 export interface UserLoginRequest extends Pick<User, 'email' | 'password'> {}
 
-
-export interface AuthenticatedUser extends Omit<User, 'password' | 'roles'>{
-    roles: string[];
-    permissions: string[];
-} 
+export interface AuthenticatedUser extends Omit<
+  User,
+  'password' | 'roles' | 'id'
+> {
+  userId: string
+  roles: string[]
+  permissions: string[]
+}
 
 interface Role {
-    id: string;
-    name: string;
-    description: string;
-    permissions: Permission[];
+  id: string
+  name: string
+  description: string
+  permissions: Permission[]
 }
 
 export interface UserWithRolesAndPermissions extends Omit<User, 'roles'> {
-    roles: Role[];
+  roles: Role[]
 }

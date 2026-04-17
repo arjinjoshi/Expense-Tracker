@@ -27,6 +27,7 @@ export type Login = z.infer<typeof login>
 
 export const refreshToken = z.strictObject({
   refreshToken: z.string().min(10, "Token can't be empty"),
+  accessToken: z.string().optional(),
 })
 
 

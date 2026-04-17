@@ -20,6 +20,6 @@ export const generateAccessToken = (user: User, roles?:string[], permissions?:st
         roles,
         permissions
     }, config.ACCESS_TOKEN_SECRET,{
-        expiresIn: '10m'
+        expiresIn: '1m'
     })
 }

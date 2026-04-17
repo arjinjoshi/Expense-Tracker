@@ -15,8 +15,7 @@ import {
   Token,
 } from '../interfaces/session'
 import { config } from '../config'
-import mongoose from 'mongoose'
-import RoleModel from '../models/roleModel'
+
 
 export const register = async (data: UserRegisterRequest) => {
   const { name, email, password} = data
@@ -65,11 +64,11 @@ export const login = async (data: UserLoginRequest) => {
   }
 
   const roles = (user as unknown as UserWithRolesAndPermissions).roles?.map(role => role.name)
-  // console.log(roles)
+
   const permissions = (
     user as unknown as UserWithRolesAndPermissions
   ).roles?.flatMap((r) => r.permissions?.map((p) => p.name) ?? [])
-  // console.log(permissions)
+
 
   const session = await SessionModel.create({
     userId: user._id,
@@ -144,6 +143,7 @@ export const refreshToken = async (data: RefreshTokenRequest) => {
 }
 
 export const logout = async (cookies: logoutRequest) => {
+
   const { refreshToken } = cookies
 
   if (!refreshToken) {
