@@ -86,11 +86,15 @@ export const authSlice = createSlice({
   initialState,
   reducers: {
     setToken: (state, action) => {
-      state.accessToken = action.payload;
-      state.isAuthenticated = !!action.payload;
+      const newToken = action.payload;
+      state.accessToken = newToken;
       
-      // Optionally update user info if the new token has different claims
-      const { userId, permissions, roles } = parseUserInformationFromToken(action.payload);
+      state.refreshToken = refreshToken; 
+    
+      state.isAuthenticated = !!newToken;
+    
+      // Update decoded user info
+      const { userId, permissions, roles } = parseUserInformationFromToken(newToken);
       state.userId = userId;
       state.permissions = permissions;
       state.roles = roles;

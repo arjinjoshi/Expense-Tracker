@@ -1,0 +1,11 @@
+import { Document, Types } from "mongoose";
+export type TransactionType = "Income" | "Expense";
+
+export interface CreateTransactionRequest {
+    amount: number;
+    description: string;
+    date: string;
+    type: TransactionType;
+    category:  string;
+    file?: File;
+}

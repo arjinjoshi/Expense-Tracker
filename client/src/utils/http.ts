@@ -116,7 +116,7 @@ const unauthorizedResponseHandleInterceptor = async (error: any) => {
 
    
     // If the request that just failed was actually the Refresh Token request itself. => "Infinite Loop" Prevention
-    if (originalRequest.url === REFRESH_TOKEN_URL) {
+    if (buildUrl(originalRequest.baseURL, originalRequest.url)  === REFRESH_TOKEN_URL) {
         // console.log("Inside original request url");
         clearTokens();
         window.location.href = "/login";

@@ -1,19 +1,17 @@
-import { CreatePermissionRequest } from "../interfaces/permission";
-import PermissionModel from "../models/permissionModel";
-
+import { CreatePermissionRequest } from '../interfaces/permission'
+import PermissionModel from '../models/PermissionModel'
 
 export const create = async (data: CreatePermissionRequest) => {
-    const { name, description} = data;
+  const { name, description } = data
 
-    const existingPermission = await PermissionModel.findOne({ name })
+  const existingPermission = await PermissionModel.findOne({ name })
 
-    if(existingPermission){
-        throw new Error("Permission already exists")
-    }
+  if (existingPermission) {
+    throw new Error('Permission already exists')
+  }
 
-    return await PermissionModel.create({
-        name,
-        description
-    })
-
+  return await PermissionModel.create({
+    name,
+    description,
+  })
 }

@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import dotenv from 'dotenv'
-import PermissionModel from '../../models/permissionModel'
-import RoleModel from '../../models/roleModel'
+import PermissionModel from '../../models/PermissionModel'
+import RoleModel from '../../models/RoleModel'
 import UserModel from '../../models/UserModel'
 import bcrypt from 'bcrypt'
 import appPermissions from '../../constants/permission'
@@ -29,8 +29,8 @@ const seed = async () => {
     throw new Error('SUPER_ADMIN_NAME is not defined')
   }
 
-  await mongoose.connect(mongoURI);
-  console.log("Connected to DB for seeding");
+  await mongoose.connect(mongoURI)
+  console.log('Connected to DB for seeding')
 
   const permissionsList = [
     {
@@ -149,14 +149,13 @@ const seed = async () => {
     })
   }
 
-  console.log("Seeding Completed");
+  console.log('Seeding Completed')
 
-  await mongoose.disconnect();
-  process.exit(0);
+  await mongoose.disconnect()
+  process.exit(0)
 }
 
-
 seed().catch((error) => {
-    console.error("Error seeding data:", error);
-    process.exit(1);
+  console.error('Error seeding data:', error)
+  process.exit(1)
 })

@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import { CreateRoleRequest } from '../interfaces/role'
-import RoleModel from '../models/roleModel'
-import PermissionModel from '../models/permissionModel'
+import RoleModel from '../models/RoleModel'
+import PermissionModel from '../models/PermissionModel'
 
 export const create = async (data: CreateRoleRequest) => {
   const { name, description, permissions } = data
